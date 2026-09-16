@@ -1,0 +1,13 @@
+# Knitr/rmarkdown intermediates and caches
+analysis_files/
+*_cache/
+*.knit.md
+*.utf8.md
+
+# R session/history artifacts
+.Rhistory
+.RData
+.Rproj.user/
+
+# OS cruft
+.DS_Store
