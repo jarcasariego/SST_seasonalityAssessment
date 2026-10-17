@@ -18,6 +18,8 @@
 # Usage: Rscript R/figure2.R   (run from the r_figure2/ project root)
 # =============================================================================
 
+setwd("/Users/tarilopez/Downloads/SST_seasonalityAssessment-main/figures/main/figure2")
+
 suppressPackageStartupMessages({
   library(ggplot2)
   library(dplyr)
@@ -31,7 +33,7 @@ here <- function(...) file.path(getwd(), ...)
 source(here("R", "pooling.R"))
 source(here("R", "breakpoint.R"))
 
-MIN_PT <- 8
+MIN_PT <- 14
 theme_set(
   theme_bw(base_size = MIN_PT) +
     theme(
@@ -42,9 +44,10 @@ theme_set(
     )
 )
 
-BLUE <- "#0072B2"
-GREEN <- "#009E73"
-ORANGE <- "#D55E00"
+BLUE <- "#025F9B"    # Okabe-Ito; matches figure2's SINGLE_COLOR / below-breakpoint inset trace
+PURP <- "#837AAE"  # Okabe-Ito; matches figure2's above-breakpoint inset trace
+GREEN <- "#5bd3b0"   # Okabe-Ito; matches figure2 panel F
+
 
 REGION_LABELS <- c(
   Western_Atlantic_Caribbean_Brazil = "Western Atlantic & Caribbean",
@@ -59,6 +62,18 @@ REGION_LABELS <- c(
   Eastern_Pacific = "Eastern Pacific",
   ORIGINAL_9 = "Focal subset"
 )
+
+publication_theme <- theme_classic() +
+  theme(text = element_text(family = "Helvetica", size = 12),
+        axis.title = element_text(size = 12, face = "bold"),
+        axis.text = element_text(size = 12),
+        legend.title = element_text(size = 10, face = "bold"),
+        legend.text = element_text(size = 10),
+        strip.text = element_text(size = 12, face = "bold"),
+        plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(size = 12, hjust = 0.5),
+        panel.grid.minor = element_blank(),
+        panel.border = element_rect(fill = NA, color = "black", linewidth = 0.5))
 
 # ============================================================================
 # 1. Validate the breakpoint estimator before trusting it on real data
@@ -122,10 +137,10 @@ make_forest_panel <- function(region_df, overall, order, mult = 1, xlab, letter)
               fill = "grey70", alpha = 0.3) +
     geom_vline(xintercept = overall$pooled * mult, colour = "black", linewidth = 0.4) +
     geom_vline(xintercept = 0, colour = "black", linewidth = 0.55, linetype = "dotted") +
-    geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), width = 0, orientation = "y", colour = BLUE, linewidth = 0.45) +
-    geom_point(colour = BLUE, size = 1.6) +
+    geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), width = 0, orientation = "y", colour = PURP, linewidth = 0.45) +
+    geom_point(colour = PURP, size = 1.6) +
     scale_y_discrete(labels = function(r) REGION_LABELS[r]) +
-    labs(x = xlab, y = NULL, tag = letter) +
+    labs(x = xlab, y = NULL, tag = letter) + publication_theme +
     theme(plot.tag = element_text(size = 10, face = "bold"),
           plot.tag.position = c(0.02, 0.98))
 }
@@ -164,8 +179,8 @@ load_climatology <- function(site_id) {
   daily$doy <- as.numeric(format(daily$date, "%j"))
   daily %>% group_by(doy) %>% summarise(sst = mean(sst, na.rm = TRUE), .groups = "drop")
 }
-clim_below <- load_climatology(INSET_BELOW) %>% mutate(site_id = INSET_BELOW, colour = ORANGE)
-clim_above <- load_climatology(INSET_ABOVE) %>% mutate(site_id = INSET_ABOVE, colour = BLUE)
+clim_below <- load_climatology(INSET_BELOW) %>% mutate(site_id = INSET_BELOW, colour = BLUE)
+clim_above <- load_climatology(INSET_ABOVE) %>% mutate(site_id = INSET_ABOVE, colour = PURP)
 clim_all <- bind_rows(clim_below, clim_above)
 
 a1_below <- round(inset_meta$mean_A1[inset_meta$site_id == INSET_BELOW], 2)
@@ -173,35 +188,35 @@ a1_above <- round(inset_meta$mean_A1[inset_meta$site_id == INSET_ABOVE], 2)
 
 inset_plot <- ggplot(clim_all, aes(doy, sst, colour = site_id)) +
   geom_line(linewidth = 0.5) +
-  scale_colour_manual(values = c(setNames(ORANGE, INSET_BELOW), setNames(BLUE, INSET_ABOVE)), guide = "none") +
+  scale_colour_manual(values = c(setNames(BLUE, INSET_BELOW), setNames(PURP, INSET_ABOVE)), guide = "none") +
   annotate("text", x = 15, y = max(clim_below$sst), label = paste0("A1=", a1_below),
-           colour = ORANGE, hjust = 0, vjust = 0, fontface = "bold", size = (MIN_PT - 2.5) / .pt) +
+           colour = BLUE, hjust = 0, vjust = 0, fontface = "bold", size = (MIN_PT - 2.5) / .pt) +
   annotate("text", x = 350, y = min(clim_above$sst), label = paste0("A1=", a1_above),
-           colour = BLUE, hjust = 1, vjust = 1, fontface = "bold", size = (MIN_PT - 2.5) / .pt) +
+           colour = PURP, hjust = 1, vjust = 1, fontface = "bold", size = (MIN_PT - 2.5) / .pt) +
   scale_x_continuous(breaks = c(1, 182, 365), labels = c("Jan", "Jul", "Dec")) +
   scale_y_continuous(expand = expansion(mult = c(0.18, 0.18))) +
   labs(x = NULL, y = NULL) +
-  theme_bw(base_size = MIN_PT - 2) +
+  theme_bw(base_size = MIN_PT - 2) + 
   theme(panel.grid = element_blank(), plot.background = element_rect(colour = "black", linewidth = 0.4),
-        plot.margin = margin(2, 2, 2, 2))
+        plot.margin = margin(2, 2, 2, 2)) + publication_theme
 
 panel_D_main <- ggplot(phase_sd, aes(mean_A1, phase_sd_days)) +
   annotate("rect", xmin = bp_ci$ci_lo, xmax = bp_ci$ci_hi, ymin = -Inf, ymax = Inf, fill = "grey70", alpha = 0.3) +
   geom_vline(xintercept = bp_fit$breakpoint, linetype = "dashed", colour = "grey40") +
   geom_line(data = hinge_curve, aes(x, y), inherit.aes = FALSE, linewidth = 0.6) +
-  geom_point(data = filter(phase_sd, !unstable), colour = BLUE, size = 1.3) +
-  geom_point(data = filter(phase_sd, unstable), shape = 21, colour = BLUE, fill = NA, size = 2, stroke = 0.9) +
+  geom_point(data = filter(phase_sd, !unstable), colour = PURP, size = 1.3) +
+  geom_point(data = filter(phase_sd, unstable), shape = 21, colour = PURP, fill = NA, size = 2, stroke = 0.9) +
   annotate("text", x = min(phase_sd$mean_A1) * 1.05, y = 8, hjust = 0, vjust = 1, size = MIN_PT / .pt,
-           label = sprintf("breakpoint %.2f\n[%.2f,%.2f] degC", bp_fit$breakpoint, bp_ci$ci_lo, bp_ci$ci_hi)) +
+           label = sprintf("breakpoint %.2f\n[%.2f,%.2f] ºC", bp_fit$breakpoint, bp_ci$ci_lo, bp_ci$ci_hi)) +
   scale_x_log10(breaks = c(0.3, 0.5, 1, 2, 5), labels = scales::label_number(drop0trailing = TRUE)) +
-  labs(x = "A1 (degC)", y = "phase circular SD (days)", tag = "D") +
+  labs(x = "A1 (ºC)", y = "Phase circular SD (days)", tag = "D") +
   theme(plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0.02, 0.98),
-        plot.margin = margin(t = 5.5, r = 5.5, b = 16, l = 5.5))
+        plot.margin = margin(t = 5.5, r = 5.5, b = 16, l = 5.5)) + publication_theme
 
 panel_D <- panel_D_main +
   inset_element(inset_plot, left = 0.35, bottom = 0.42, right = 0.98, top = 0.98) +
   plot_annotation(caption = sprintf("open markers: R<0.8, n=%d", n_unstable)) &
-  theme(plot.caption = element_text(size = MIN_PT, hjust = 0, face = "italic"))
+  theme(plot.caption = element_text(size = MIN_PT, hjust = 0, face = "italic")); panel_D
 
 # ============================================================================
 # 4. Panel E: regional phase shift vs regional median timing envelope
@@ -244,8 +259,8 @@ panel_E <- ggplot(panelE_df, aes(median_envelope, abs_shift)) +
                    box.padding = 0.4, force = 3, max.overlaps = Inf,
                    xlim = c(0, xmax_e), ylim = c(0, ymax_e)) +
   coord_cartesian(xlim = c(0, xmax_e), ylim = c(0, ymax_e)) +
-  labs(x = "median timing envelope (days)", y = "abs regional phase shift (days)", tag = "E") +
-  theme(plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0.02, 0.98))
+  labs(x = "Median timing envelope (days)", y = "Abs regional phase shift (days)", tag = "E") +
+  theme(plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0.02, 0.98)) + publication_theme
 
 # ============================================================================
 # 5. Panel F: cue reliability by region, independently ordered, with an r^2
@@ -276,7 +291,7 @@ panel_F <- pool_rho$by_region %>%
     sec.axis = sec_axis(~ sign(.) * (.)^2 * 100, name = "r^2 (%)", breaks = c(0, 10, 20))
   ) +
   labs(x = "cue reliability, rho", y = NULL, tag = "F") +
-  theme(plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0.02, 0.98))
+  theme(plot.tag = element_text(size = 10, face = "bold"), plot.tag.position = c(0.02, 0.98)) + publication_theme; panel_F
 
 # computed (not eyeballed) confirmation the r^2 secondary axis is non-linear
 r2_ticks <- c(0, 10, 20)
@@ -291,7 +306,9 @@ cat(sprintf("\nPanel F r^2 axis check: r^2=%s%% -> rho=%s; gaps=%s; strictly nar
 # ============================================================================
 top_row <- panel_A + panel_B + panel_C + plot_layout(widths = c(1, 1, 1))
 bottom_row <- panel_D + panel_E + panel_F + plot_layout(widths = c(1, 1, 1))
-figure2 <- top_row / bottom_row + plot_layout(heights = c(0.85, 1.15))
+figure2 <- top_row / bottom_row + plot_layout(heights = c(0.85, 1.15));figure2
+
+bottom_row2 <- panel_F + panel_D + panel_E + plot_layout(widths = c(1, 1, 1))
 
 dir.create(here("figures"), showWarnings = FALSE)
 ggsave(here("figures", "figure2.pdf"), figure2, width = 169, height = 225, units = "mm", device = cairo_pdf)

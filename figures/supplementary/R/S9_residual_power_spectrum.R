@@ -18,8 +18,15 @@
 # harmonic_residuals.csv (the gap-fix-corrected version).
 #
 # Run from submission/figures/supplementary/R/.
+
+setwd("/Users/tarilopez/Downloads/SST_seasonalityAssessment-main")
+
 source("theme_supp.R")
+
+source("/Users/tarilopez/Downloads/SST_seasonalityAssessment-main/figures/supplementary/R/theme_supp.R")
+
 suppressPackageStartupMessages(library(patchwork))
+
 
 PERIOD_BAND <- c(10, 730)   # days
 N_LOG_BINS <- 20
@@ -82,11 +89,15 @@ for (cfg in list(list(beta = 0, expect_high_r2 = FALSE), list(beta = 2, expect_h
 # ---------------------------------------------------------------------------
 # Real data
 # ---------------------------------------------------------------------------
-resid <- read.csv(here_root("submission", "figures", "supplementary", "data", "S9_harmonic_residuals_3sites.csv"),
-                  stringsAsFactors = FALSE)
+#resid <- read.csv(here_root("submission", "figures", "supplementary", "data", "S9_harmonic_residuals_3sites.csv"),
+  #                stringsAsFactors = FALSE)
+
+resid <- read.csv("tables/S9_harmonic_residuals_3sites.csv",stringsAsFactors = FALSE)
+
+
 sites <- c("Central_GBR", "Palau", "N_Red_Sea_Aqaba")
 site_labels <- c(Central_GBR = "Central GBR", Palau = "Palau", N_Red_Sea_Aqaba = "N Red Sea Aqaba")
-site_cols <- c("#E69F00", "#56B4E9", "#009E73")   # Okabe-Ito, as in the original diagnostic
+site_cols <- c("#025F9B", "#837AAE", "#5bd3b0")   # Okabe-Ito, as in the original diagnostic
 
 # Validation 2: reproduce the Python implementation's fits for these sites
 python_ref <- data.frame(site = sites, beta = c(-0.21, -0.51, -0.15), r2 = c(0.05, 0.17, 0.02))
@@ -111,21 +122,21 @@ panel <- function(i) {
   s <- sites[i]; f <- fits[[s]]
   b <- data.frame(period = 1 / 10^f$bins$log_f, log_p = f$bins$log_p)
   ggplot(b, aes(period, log_p)) +
-    geom_vline(xintercept = 100, colour = "grey60", linetype = "dashed", linewidth = 0.3) +
-    geom_line(colour = site_cols[i], linewidth = 0.5) +
-    geom_point(colour = site_cols[i], size = 1.2) +
+    geom_vline(xintercept = 100, colour = "grey60", linetype = "dashed", linewidth = 0.5) +
+    geom_line(colour = site_cols[i], linewidth = 0.7) +
+    geom_point(colour = site_cols[i], size = 2) +
     scale_x_continuous(transform = scales::transform_compose("log10", "reverse"),
                   breaks = c(730, 300, 100, 30, 10), labels = c("730", "300", "100", "30", "10")) +
     annotate("text", x = 15, y = min(b$log_p), hjust = 1, vjust = 0, size = MIN_PT / .pt,
              label = sprintf("fit beta=%.2f\nfit R2=%.2f", f$beta, f$r2)) +
-    labs(x = "period (days)", y = if (i == 1) "log10(binned power)" else NULL,
+    labs(x = "Period (days)", y = if (i == 1) "Log10 (binned power)" else NULL,
          subtitle = site_labels[[s]], tag = LETTERS[i]) +
     theme(plot.subtitle = element_text(size = MIN_PT, face = "bold"))
 }
 
 final <- (panel(1) + panel(2) + panel(3) + plot_layout(nrow = 1)) +
   plot_annotation(caption = "2-harmonic residuals, full record (10 d - 2 yr band); dashed line = 100-day period.") &
-  theme(plot.caption = element_text(size = MIN_PT, hjust = 0, face = "italic"))
+  theme(plot.caption = element_text(size = MIN_PT, hjust = 0, face = "italic")); final
 
 out <- here_root("submission", "figures", "supplementary", "figures")
 ggsave(file.path(out, "FigureS9_residual_power_spectrum.png"), final, width = 169, height = 65, units = "mm", dpi = 300)

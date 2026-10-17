@@ -8,27 +8,36 @@ suppressPackageStartupMessages({
   library(dplyr)
 })
 
-MIN_PT <- 8
+MIN_PT <- 12
 
 theme_supp <- function() {
   theme_bw(base_size = MIN_PT) +
     theme(
+      text = element_text(family = "Helvetica", size = 12),
       panel.grid = element_blank(),
+      panel.grid.minor = element_blank(),
       axis.text = element_text(size = MIN_PT, colour = "black"),
-      axis.title = element_text(size = MIN_PT, colour = "black"),
+      axis.title = element_text(size = MIN_PT, colour = "black", face = "bold"),
       legend.text = element_text(size = MIN_PT),
-      legend.title = element_text(size = MIN_PT),
+      legend.title = element_text(size = MIN_PT, face = "bold"),
       strip.background = element_blank(),
       strip.text = element_text(size = MIN_PT, face = "bold"),
-      plot.title = element_blank(),
-      plot.tag = element_text(size = 10, face = "bold")
+      plot.title = element_text(size = 14, face = "bold", hjust = 0.5),
+      plot.subtitle = element_text(size = 12, hjust = 0.5),
+      plot.tag = element_text(size = 10, face = "bold"),
+      panel.border = element_rect(
+        fill = NA,
+        colour = "black",
+        linewidth = 0.5
+      )
     )
 }
+
 theme_set(theme_supp())
 
-BLUE <- "#0072B2"
-ORANGE <- "#D55E00"
-GREEN <- "#009E73"
+BLUE <- "#025F9B" 
+PURP <- "#837AAE" 
+GREEN <- "#5bd3b0"
 GREY <- "grey45"
 
 # The 11-region Okabe-Ito palette already established across the AXES81
@@ -38,11 +47,12 @@ GREY <- "grey45"
 # across S1-S13 (and is visually distinct from Figure 2's own use of
 # colour, which is per-region there too, using the same convention).
 REGION_COLOURS <- c(
-  Australia = "#E69F00", Central_Indian_Ocean = "#56B4E9", Coral_Triangle_SE_Asia = "#009E73",
-  Eastern_Atlantic_West_Africa = "#F0E442", Eastern_Pacific = "#0072B2", Red_Sea_Persian_Gulf = "#D55E00",
-  South_Central_Pacific_Polynesia = "#CC79A7", Western_Atlantic_Caribbean_Brazil = "#000000",
-  Western_Central_Pacific = "#999999", Western_Indian_Ocean = "#332288", ORIGINAL_9 = "#117733"
+  Australia = "#FAC457", Central_Indian_Ocean = "#A8DA96", Coral_Triangle_SE_Asia = "#5bd3b0",
+  Eastern_Atlantic_West_Africa = "#16758b", Eastern_Pacific = "#788dc9", Red_Sea_Persian_Gulf = "#904653",
+  South_Central_Pacific_Polynesia = "#93B9E8", Western_Atlantic_Caribbean_Brazil = "#f37c78",
+  Western_Central_Pacific = "#3A71A4", Western_Indian_Ocean = "#7b2382ff", ORIGINAL_9 = "#eb5760FF"
 )
+
 
 REGION_LABELS <- c(
   Western_Atlantic_Caribbean_Brazil = "Western Atlantic & Caribbean",
@@ -55,8 +65,7 @@ REGION_LABELS <- c(
   Western_Indian_Ocean = "Western Indian Ocean",
   Australia = "Australia",
   Eastern_Pacific = "Eastern Pacific",
-  ORIGINAL_9 = "Focal subset"
-)
+  ORIGINAL_9 = "Focal subset")
 
 scale_colour_region <- function(...) scale_colour_manual(values = REGION_COLOURS, labels = REGION_LABELS, name = "Region", ...)
 scale_fill_region <- function(...) scale_fill_manual(values = REGION_COLOURS, labels = REGION_LABELS, name = "Region", ...)
